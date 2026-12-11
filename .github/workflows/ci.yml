@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go 1.19
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.19'
+
+      - name: Verify zero external dependencies
+        run: |
+          if grep -q "require " go.mod; then
+            echo "External dependencies are not allowed in go.mod"
+            exit 1
+          fi
+
+      - name: Check formatting
+        run: test -z "$(gofmt -l .)"
+
+      - name: Go vet
+        run: go vet ./...
+
+      - name: Run full test suite with race detector
+        run: go test -v -race ./...
+
+      - name: Run 2,000-seed deterministic Nemesis fuzzer
+        run: go run ./cmd/simledger fuzz --seeds 2000 --fault-profile nemesis
+
+      - name: Run 5-bug ablation verification
+        run: go run ./cmd/simledger ablation --seeds 100

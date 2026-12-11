@@ -1,0 +1,18 @@
+# Binaries
+/simledger
+bin/
+*.exe
+*.test
+*.out
+
+# Profiles and temporary data
+*.prof
+*.cpu
+*.mem
+tmp/
+.simledger-bench-*
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
